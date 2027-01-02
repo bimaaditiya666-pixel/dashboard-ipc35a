@@ -61,8 +61,8 @@ h2 small{font-size:22px;font-weight:normal;color:#444;margin-left:16px}
 .gelap .telat:before{border-top-color:#fff}.gelap .cepat:before{border-bottom-color:#fff}.gelap .pas:before{background:#fff}
 .zt{position:absolute;left:0;top:0;right:0;bottom:0;background:#003366;color:#fff;cursor:pointer;padding:9px 18px;border-bottom:8px solid #003366}.zt b{display:block;font-size:30px;line-height:36px}.zt span{font-size:20px;line-height:26px}.zt.on{background:#800000;border-bottom-color:#fff}
 .kosong{position:absolute;left:0;top:0;right:0;bottom:0;border:2px dashed #808080;color:#fff;font-size:24px;text-align:center;padding-top:180px}
-.sm{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;border-left:10px solid #003366;cursor:pointer;padding:5px 14px;overflow:hidden;white-space:nowrap}.sm b{display:block;font-size:23px;line-height:28px}.sm span{font-size:18px;line-height:22px;color:#444}.sm.on{background:#003366;color:#fff;border-left-color:#800000}.sm.on span{color:#fff}
-#smg{position:absolute;left:12px;top:12px;right:12px;bottom:12px;cursor:pointer}#smg img{position:absolute}#smg em{display:none;text-align:center;font-size:24px;font-style:normal;padding-top:200px}
+.sm{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;border-left:10px solid #003366;cursor:pointer;padding:5px 10px;overflow:hidden;white-space:nowrap}.sm b{display:block;font-size:20px;line-height:28px}.sm span{font-size:18px;line-height:22px;color:#444}.sm.on{background:#003366;color:#fff;border-left-color:#800000}.sm.on span{color:#fff}
+#smg{position:absolute;left:4px;top:4px;right:4px;bottom:4px;cursor:pointer}#smg img{position:absolute}#smg em{display:none;text-align:center;font-size:24px;font-style:normal;padding-top:200px}
 .elip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.lipat #stage{position:relative}
 body.lipat .hal{position:relative;display:block;margin-bottom:60px}
@@ -91,6 +91,7 @@ svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Arial,sans-serif}
 body.pakaikur,body.pakaikur *{cursor:none!important}
 @page{size:1920px 1080px;margin:0}
 body.cetak{width:1920px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lbr{position:relative;width:1920px;height:1080px;overflow:hidden;page-break-after:always;page-break-inside:avoid}.lbr:last-child{page-break-after:auto}.lbr #tgl a,.lbr #nav a{display:none}.lbr #tgl{width:400px}.lbr #tbuka{left:0;right:0}.lbr #ang{right:440px}.lbr #tbuka span{display:none}.lbr #tbuka{padding-top:30px}
+#besar.strip .pn{top:auto;bottom:0;height:56px;line-height:48px;margin:0;width:110px;z-index:2}#besar.strip #kiri{left:0}#besar.strip #kanan{right:130px}#besar.strip #tutup{top:auto;bottom:0;width:86px;text-align:center;z-index:2}
 @media(max-width:600px){#ket{font-size:15px}#ket small{font-size:13px}.pn{width:44px;height:64px;line-height:58px;font-size:40px}}
 </style></head><body>
 <div id="stage">
@@ -295,15 +296,15 @@ function urlStrip(i){return 'strip/'+D.strip.t+'/s'+(i+1)+'.png?v='+(D.strip.v||
 function namaStrip(i){var l=LBR[i]||['Lembar '+(i+1),'',''];return l[0]==='Main Road'?'STA '+l[1]:l[1]}
 var sPil=0;
 function hStrip(){
- var n=Math.min(D.strip.n,LBR.length),kl=380,i,h=bx(0,0,W,42,'<h2>Strip map realisasi <small>kondisi s.d. '+tg(D.strip.t,1)+', klik gambar untuk memperbesar</small></h2>'),y=52,rh=Math.floor((H-y-2*30)/n),g='';
+ var n=Math.min(D.strip.n,LBR.length),kl=300,i,h='',y=0,rh=Math.floor((H-y-2*30)/n),g='';
  if(sPil>=n)sPil=0;
  for(i=0;i<n;i++){if(LBR[i][0]!==g){g=LBR[i][0];h+=bx(0,y,kl,30,'<div style="font-size:20px;line-height:28px;font-weight:bold;color:#800000">'+g+'</div>');y+=30}
   h+=bx(0,y,kl,rh-6,'<div class="sm'+(i===sPil?' on':'')+'" data-l="'+i+'"><b>'+namaStrip(i)+'</b><span>'+LBR[i][2]+'</span></div>');y+=rh}
- return h+pn(kl+16,52,W-kl-16,H-52,'<div id="smg"><em>Gambar strip map gagal dimuat</em><img alt="Strip map"></div>')}
+ return h+pn(kl+12,0,W-kl-12,H,'<div id="smg"><em>Gambar strip map gagal dimuat</em><img alt="Strip map"></div>')}
 function pasangLembar(i){
  sPil=i;var b=$('smg');if(!b)return;var g=b.getElementsByTagName('img')[0],e=b.getElementsByTagName('em')[0],q=document.querySelectorAll('.sm'),k;
  for(k=0;k<q.length;k++)q[k].className='sm'+(+q[k].getAttribute('data-l')===i?' on':'');
- e.style.display='none';g.style.display='block';g.onerror=function(){g.style.display='none';e.style.display='block'};g.src=urlStrip(i);muat(g,b)}
+ e.style.display='none';g.style.display='block';g.onerror=function(){g.style.display='none';e.style.display='block'};g.src=urlStrip(i);muat(g,b,1)}
 var zPil=1;
 function hFoto(){
  var g=14,zw=Math.floor((W-g*(D.zona.length-1))/D.zona.length),cw=Math.floor((W-28)/2),h=pn(-40,-20,W+80,H+30,'','#000');
@@ -321,13 +322,13 @@ function hFoto(){
  return h}
 var buka=-1,jenis='foto',lst=[];
 function besar(i){
- if(jenis==='strip'){var m=Math.min(D.strip.n,LBR.length);buka=(i+m)%m;$('gbr').innerHTML='<img alt="Strip map" style="background:#fff" src="'+urlStrip(buka)+'">';muat($('gbr').firstChild);$('ket').innerHTML='Strip map '+LBR[buka][0]+' | '+namaStrip(buka)+' | '+tg(D.strip.t,1)+' <small>('+(buka+1)+' dari '+m+')</small>';$('besar').style.display='block';return}
- var n=lst.length;if(!n)return;buka=(i+n)%n;var x=lst[buka];
+ if(jenis==='strip'){var m=Math.min(D.strip.n,LBR.length);buka=(i+m)%m;$('gbr').innerHTML='<img alt="Strip map" style="background:#fff" src="'+urlStrip(buka)+'">';$('besar').className='strip';$('besar').style.display='block';muat($('gbr').firstChild,null,1);$('ket').innerHTML='Strip map '+LBR[buka][0]+' | '+namaStrip(buka)+' | '+tg(D.strip.t,1)+' <small>('+(buka+1)+' dari '+m+')</small>';$('besar').style.display='block';return}
+ var n=lst.length;if(!n)return;buka=(i+n)%n;var x=lst[buka];$('besar').className='';
  $('gbr').innerHTML='<img alt="" src="'+x.u+'">';muat($('gbr').firstChild);
  $('ket').innerHTML=x.a+' Zona '+lst.z+(x.l?' | '+esc(x.l):'')+' | '+tg(x.t,1)+' <small>('+(buka+1)+' dari '+n+')</small>';
  $('besar').style.display='block'}
 /* ukuran dihitung sendiri agar tidak bergantung pada object-fit */
-function muat(g,w){w=w||$('gbr');function pas(){var a=w.offsetWidth,b=w.offsetHeight,n=g.naturalWidth||1280,m=g.naturalHeight||720,k=Math.min(a/n,b/m);g.style.width=Math.round(n*k)+'px';g.style.height=Math.round(m*k)+'px';g.style.left=Math.round((a-n*k)/2)+'px';g.style.top=Math.round((b-m*k)/2)+'px'}pas();g.onload=pas}
+function muat(g,w,isi){w=w||$('gbr');function pas(){var a=w.offsetWidth,b=w.offsetHeight,n=g.naturalWidth||1280,m=g.naturalHeight||720,k=Math.min(a/n,b/m);if(isi){var x=Math.min(a/n,k*1.5),y=Math.min(b/m,k*1.5);g.style.width=Math.round(n*x)+'px';g.style.height=Math.round(m*y)+'px';g.style.left=Math.round((a-n*x)/2)+'px';g.style.top=Math.round((b-m*y)/2)+'px';return}g.style.width=Math.round(n*k)+'px';g.style.height=Math.round(m*k)+'px';g.style.left=Math.round((a-n*k)/2)+'px';g.style.top=Math.round((b-m*k)/2)+'px'}pas();g.onload=pas}
 function tutup(){buka=-1;$('besar').style.display='none'}
 function nama(u){return u.replace(/\s*\((Fc|FC|Sesuai).*$/,'').replace(/Common Excavation for Temporary Embankment as Surcharge Material/,'Common Excavation Surcharge (preloading)').replace(/Asphalt Concrete (Binder|Wearing) Course Modification \( (.*?) \)/,'$2').replace(/ \(Connection from.*$/,' (connection barrier)').replace(/ Drainage Works, Dia.4 inch/,' Drainage Ø 4"').replace(/ - move joint.*$/,'').replace(/Structural Concrete Class C-1.*/,'Structural Concrete Class C-1 (approach slab)')}
 
