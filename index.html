@@ -32,7 +32,7 @@ body.tv{overflow:hidden}
 .kt{margin-top:8px;height:56px;line-height:56px;text-align:center;font-size:24px;font-weight:bold;color:#fff;background:#800000;cursor:pointer}
 #tgl.basi b{color:#ffd76a}
 #tabs{height:56px;background:#003366;position:relative;white-space:nowrap}
-#tabs span{display:inline-block;height:56px;line-height:56px;padding:0 34px;font-size:24px;color:#c9d6e4;cursor:pointer}
+#tabs span{display:inline-block;height:56px;line-height:56px;padding:0 30px;font-size:24px;color:#c9d6e4;cursor:pointer}
 #tabs span.on{background:#e6e9ed;color:#003366;font-weight:bold}
 #nav{position:absolute;right:0;top:0;height:56px}
 #nav a{display:inline-block;width:72px;height:56px;line-height:50px;text-align:center;font-size:44px;color:#fff;background:#800000;cursor:pointer;vertical-align:top}
@@ -59,6 +59,8 @@ h2 small{font-size:22px;font-weight:normal;color:#444;margin-left:16px}
 .p{position:absolute;overflow:hidden;background:#fff}
 .gelap{color:#fff}.gelap .k,.gelap .st,.gelap h2,.gelap h2 small{color:#fff}
 .gelap .telat:before{border-top-color:#fff}.gelap .cepat:before{border-bottom-color:#fff}.gelap .pas:before{background:#fff}
+.sm{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;border-left:10px solid #003366;cursor:pointer;padding:5px 14px;overflow:hidden;white-space:nowrap}.sm b{display:block;font-size:23px;line-height:28px}.sm span{font-size:18px;line-height:22px;color:#444}.sm.on{background:#003366;color:#fff;border-left-color:#800000}.sm.on span{color:#fff}
+#smg{position:absolute;left:12px;top:12px;right:12px;bottom:12px;cursor:pointer}#smg img{position:absolute}#smg em{display:none;text-align:center;font-size:24px;font-style:normal;padding-top:200px}
 .elip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.lipat #stage{position:relative}
 body.lipat .hal{position:relative;display:block;margin-bottom:60px}
@@ -272,6 +274,22 @@ function pasangFoto(){
  var i,p=null,akhir=D.tgl===A.tgl[A.tgl.length-1];
  for(i=0;i<A.foto.length;i++)if(akhir||A.foto[i].t<=D.tgl)p=A.foto[i];
  D.foto=p?p.f:null;D.tglFoto=p?p.t:null}
+/* ---- strip map: gambar lembar cetak ---- */
+var LBR=[['Main Road','28+000 – 29+000','Zona 1'],['Main Road','29+000 – 30+000','Zona 1 dan 2'],['Main Road','30+000 – 31+000','Zona 2 dan 3'],['Main Road','31+000 – 32+000','Zona 3 dan 4'],['Main Road','32+000 – 33+000','Zona 4'],['Main Road','33+000 – 33+500','Zona 4'],['Overpass','OP5 Kertajaya','STA 29+169'],['Overpass','OP6 Bongas','STA 32+048'],['Overpass','OP7 Jejerukan','STA 32+869']];
+function pasangStrip(){var i,p=null,a=A.strip||[],akhir=D.tgl===A.tgl[A.tgl.length-1];for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];D.strip=p&&p.n>0?p:null}
+function urlStrip(i){return 'strip/'+D.strip.t+'/s'+(i+1)+'.png?v='+(D.strip.v||'')}
+function namaStrip(i){var l=LBR[i]||['Lembar '+(i+1),'',''];return l[0]==='Main Road'?'STA '+l[1]:l[1]}
+var sPil=0;
+function hStrip(){
+ var n=Math.min(D.strip.n,LBR.length),kl=380,i,h=bx(0,0,W,42,'<h2>Strip map realisasi <small>kondisi s.d. '+tg(D.strip.t,1)+', klik gambar untuk memperbesar</small></h2>'),y=52,rh=Math.floor((H-y-2*30)/n),g='';
+ if(sPil>=n)sPil=0;
+ for(i=0;i<n;i++){if(LBR[i][0]!==g){g=LBR[i][0];h+=bx(0,y,kl,30,'<div style="font-size:20px;line-height:28px;font-weight:bold;color:#800000">'+g+'</div>');y+=30}
+  h+=bx(0,y,kl,rh-6,'<div class="sm'+(i===sPil?' on':'')+'" data-l="'+i+'"><b>'+namaStrip(i)+'</b><span>'+LBR[i][2]+'</span></div>');y+=rh}
+ return h+pn(kl+16,52,W-kl-16,H-52,'<div id="smg"><em>Gambar strip map gagal dimuat</em><img alt="Strip map"></div>')}
+function pasangLembar(i){
+ sPil=i;var b=$('smg');if(!b)return;var g=b.getElementsByTagName('img')[0],e=b.getElementsByTagName('em')[0],q=document.querySelectorAll('.sm'),k;
+ for(k=0;k<q.length;k++)q[k].className='sm'+(+q[k].getAttribute('data-l')===i?' on':'');
+ e.style.display='none';g.style.display='block';g.onerror=function(){g.style.display='none';e.style.display='block'};g.src=urlStrip(i);muat(g,b)}
 function hFoto(){
  var L=170,g=12,k=1,z,ada=[],h;
  for(z=1;z<=D.zona.length;z++){var n=D.foto.filter(function(x){return x[0]===z}).length;if(n){ada.push(z);k=Math.max(k,n)}}
@@ -282,30 +300,33 @@ function hFoto(){
   var c=0;D.foto.forEach(function(x,i){if(x[0]!==z)return;
    h+=bx(L+c*(fw+g),y,fw,fh,'<div class="kecil" data-f="'+i+'" ><em>Foto gagal dimuat</em><img alt="" src="'+urlFoto(x,1)+'" onerror="FG(this,\''+urlFoto(x)+'\')"><b>STA '+sta(x[1])+'</b></div>');c++})});
  return h}
-var buka=-1;
+var buka=-1,jenis='foto';
 function besar(i){
+ if(jenis==='strip'){var m=Math.min(D.strip.n,LBR.length);buka=(i+m)%m;$('gbr').innerHTML='<img alt="Strip map" style="background:#fff" src="'+urlStrip(buka)+'">';muat($('gbr').firstChild);$('ket').innerHTML='Strip map '+LBR[buka][0]+' | '+namaStrip(buka)+' | '+tg(D.strip.t,1)+' <small>('+(buka+1)+' dari '+m+')</small>';$('besar').style.display='block';return}
  var n=D.foto.length;buka=(i+n)%n;var x=D.foto[buka];
  $('gbr').innerHTML='<img alt="" src="'+urlFoto(x)+'">';muat($('gbr').firstChild);
  $('ket').innerHTML='Zona '+x[0]+' | STA '+sta(x[1])+' | '+tg(D.tglFoto,1)+' <small>('+(buka+1)+' dari '+n+')</small>';
  $('besar').style.display='block'}
 /* ukuran dihitung sendiri agar tidak bergantung pada object-fit */
-function muat(g){function pas(){var a=$('gbr').offsetWidth,b=$('gbr').offsetHeight,n=g.naturalWidth||1280,m=g.naturalHeight||720,k=Math.min(a/n,b/m);g.style.width=Math.round(n*k)+'px';g.style.height=Math.round(m*k)+'px';g.style.left=Math.round((a-n*k)/2)+'px';g.style.top=Math.round((b-m*k)/2)+'px'}pas();g.onload=pas}
+function muat(g,w){w=w||$('gbr');function pas(){var a=w.offsetWidth,b=w.offsetHeight,n=g.naturalWidth||1280,m=g.naturalHeight||720,k=Math.min(a/n,b/m);g.style.width=Math.round(n*k)+'px';g.style.height=Math.round(m*k)+'px';g.style.left=Math.round((a-n*k)/2)+'px';g.style.top=Math.round((b-m*k)/2)+'px'}pas();g.onload=pas}
 function tutup(){buka=-1;$('besar').style.display='none'}
 function nama(u){return u.replace(/\s*\((Fc|FC|Sesuai).*$/,'').replace(/Common Excavation for Temporary Embankment as Surcharge Material/,'Common Excavation Surcharge (preloading)').replace(/Asphalt Concrete (Binder|Wearing) Course Modification \( (.*?) \)/,'$2').replace(/ \(Connection from.*$/,' (connection barrier)').replace(/ Drainage Works, Dia.4 inch/,' Drainage Ø 4"').replace(/ - move joint.*$/,'').replace(/Structural Concrete Class C-1.*/,'Structural Concrete Class C-1 (approach slab)')}
 
 function susun(){
- pasangFoto(); pages=[];add('Progres','Progres',hProgres);add('Item Dominan','',hDominan);add('Lokasi','',hPeta);add('Cakupan','',hKel);
+ pasangFoto();pasangStrip(); pages=[];add('Progres','Progres',hProgres);add('Item Dominan','',hDominan);add('Lokasi','',hPeta);add('Cakupan','',hKel);
+ if(D.strip)add('Strip Map','',hStrip);
  if(D.foto&&D.foto.length)add('Foto Drone','',hFoto);
  var bl=D.items.filter(function(i){return i.sisa>0.001}),p=18,t=Math.ceil(bl.length/p);
  for(var i=0;i<t;i++)(function(i){add('Item '+(i+1),'',function(){return hItem(bl.slice(i*p,i*p+p),i+1,t,bl.length)},'Item Belum Selesai')})(i)}
 function ukur(){
  var vw=window.innerWidth||document.documentElement.clientWidth,vh=window.innerHeight||document.documentElement.clientHeight;
  lipat=vh>vw;document.body.className=(lipat?'lipat':'tv')+(/pakaikur/.test(document.body.className)?' pakaikur':'');
- var th=lipat?1080:Math.max(820,Math.min(1240,1920*vh/vw)),sk=lipat?vw/1920:Math.min(vw/1920,vh/th),st=$('stage');
+ var th=lipat?1080:Math.max(900,Math.min(1240,1920*vh/vw)),sk=lipat?vw/1920:Math.min(vw/1920,vh/th),st=$('stage');
  H=Math.floor(th-104-56-20-46);
  var tf='scale('+sk+')';st.style.webkitTransform=tf;st.style.transform=tf;st.style.height=lipat?'auto':th+'px';st.style.left=lipat?'0':Math.max(0,(vw-1920*sk)/2)+'px';
  var h='';pages.forEach(function(p,i){h+='<div class="hal" id="p'+i+'" style="'+(lipat?'':'top:180px;')+'height:'+H+'px">'+p.f()+'</div>'});$('isi').innerHTML=h;
- var q=document.querySelectorAll('.kecil');for(var i=0;i<q.length;i++)q[i].onclick=function(){besar(+this.getAttribute('data-f'))};
+ var q=document.querySelectorAll('.kecil');for(var i=0;i<q.length;i++)q[i].onclick=function(){jenis='foto';besar(+this.getAttribute('data-f'))};
+ q=document.querySelectorAll('.sm');for(i=0;i<q.length;i++)q[i].onclick=function(){pasangLembar(+this.getAttribute('data-l'))};if($('smg'))$('smg').onclick=function(){jenis='strip';besar(sPil)};
  if(lipat){document.body.style.height=(st.offsetHeight*sk)+'px';document.body.style.overflowX='hidden'}else document.body.style.height='';
  tampil(cur)}
 function kepala(){
@@ -321,7 +342,7 @@ function kepala(){
 function tampil(i){
  cur=(i+pages.length)%pages.length;for(var k=0;k<pages.length;k++)$('p'+k).className='hal'+(k===cur?' on':'');
  var s=$('tabs').getElementsByTagName('span');for(k=0;k<s.length;k++)s[k].className=s[k].getAttribute('data-g')===pages[cur].g?'on':'';
- $('ke').innerHTML=(cur+1)+' / '+pages.length}
+ $('ke').innerHTML=(cur+1)+' / '+pages.length;if(pages[cur].g==='Strip Map')pasangLembar(sPil)}
 /* ---- pilihan tanggal ---- */
 var simpan={},minta='';simpan[D?D.tgl:'']=D;
 function pakai(d){
@@ -364,7 +385,7 @@ document.addEventListener('touchstart',function(){sentuh=true;$('kur').style.dis
 document.addEventListener('mousemove',function(e){kursor(e)},true);
 document.addEventListener('mousedown',function(e){kursor(e,true)},true);
 function daftar(){
- var q=document.querySelectorAll($('kal').style.display==='block'?'#kal a,#kal .kt,#tbuka':'#tgl a,#tbuka,#tabs span,#nav a,.hal.on .kecil'),o=[],i;
+ var q=document.querySelectorAll($('kal').style.display==='block'?'#kal a,#kal .kt,#tbuka':'#tgl a,#tbuka,#tabs span,#nav a,.hal.on .kecil,.hal.on .sm,.hal.on #smg'),o=[],i;
  for(i=0;i<q.length;i++)if(!/mati/.test(q[i].className))o.push(q[i]);return o}
 function geserSorot(k){
  var o=daftar(),i,b=null,nb=1e9,ada=false,a,c,dx,dy,n;for(i=0;i<o.length;i++)if(o[i]===sor)ada=true;
