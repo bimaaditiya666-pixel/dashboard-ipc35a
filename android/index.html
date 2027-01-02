@@ -48,6 +48,8 @@ h2{font-size:18px;line-height:24px;color:#003366;padding:20px 16px 8px}h2 small{
 .kf{padding:14px 16px;font-size:12px;color:#444}
 #besar{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#000;z-index:9;color:#fff}
 #besar.on{display:flex;flex-direction:column}#gbr{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}#gbr img{max-width:100%;max-height:100%}
+.lb{display:block;width:100%;border:0;background:#fff;text-align:left;padding:0 0 10px;margin-bottom:10px;font:13px Tahoma,Roboto,sans-serif;color:#000}.lb span{display:block;background:#003366;color:#fff;padding:8px 16px}.lb b{display:block;font-size:16px}.lb img{display:block;width:100%;height:auto;min-height:90px}
+#besar.strip #gbr{display:block;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;touch-action:auto}#besar.strip #gbr img{max-width:none;max-height:none;height:100%;min-height:0;width:auto}
 #ket{text-align:center;padding:10px;font-weight:bold}#ket small{display:block;font-weight:normal}
 #tom{display:flex}#tom button{flex:1;height:56px;border:0;background:#003366;color:#fff;font-size:16px;font-weight:bold}#tom button:nth-child(2){background:#800000}
 </style></head><body>
@@ -99,7 +101,12 @@ function pasangFoto(){
  var i,p=null,akhir=D.tgl===A.tgl[A.tgl.length-1];
  for(i=0;i<A.foto.length;i++)if(akhir||A.foto[i].t<=D.tgl)p=A.foto[i];
  D.foto=p?p.f:null;D.tglFoto=p?p.t:null}
-function nama(u){return u.replace(/\s*\((Fc|FC|Sesuai).*$/,'').replace(/Common Excavation for Temporary Embankment as Surcharge Material/,'Common Excavation Surcharge (preloading)').replace(/Asphalt Concrete (Binder|Wearing) Course Modification \( (.*?) \)/,'$2').replace(/ \(Connection from.*$/,' (connection barrier)').replace(/ Drainage Works, Dia.4 inch/,' Drainage Ø 4"').replace(/ - move joint.*$/,'').replace(/Structural Concrete Class C-1.*/,'Structural Concrete Class C-1 (approach slab)')}
+function nama(u){return u.replace(/\s*\((Fc|FC|Sesuai).*$/,'').replace(/Common Excavation for Temporary Embankment as Surcharge Material/,'Common Excavation Surcharge (preloading)').replace(/Asphalt Concrete (Binder|Wearing) Course Modification \( (.*?) \)/,'$2').replace(/ \(Connection from.*$/,' (connection barrier)').replace(/ Drainage Works, Dia.4 inch/,' Drainage Ø 4"').replace(/ - move joint.*$/,'').replace(/Structural Concrete Class C-1.*/,'Structural Concrete Class C-1 (approach slab)')}/* ---- strip map: gambar lembar cetak ---- */
+var LBR=[['Main Road','28+000 – 29+000','Zona 1'],['Main Road','29+000 – 30+000','Zona 1 dan 2'],['Main Road','30+000 – 31+000','Zona 2 dan 3'],['Main Road','31+000 – 32+000','Zona 3 dan 4'],['Main Road','32+000 – 33+000','Zona 4'],['Main Road','33+000 – 33+500','Zona 4'],['Overpass','OP5 Kertajaya','STA 29+169'],['Overpass','OP6 Bongas','STA 32+048'],['Overpass','OP7 Jejerukan','STA 32+869']];
+function pasangStrip(){var i,p=null,a=A.strip||[],akhir=D.tgl===A.tgl[A.tgl.length-1];for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];D.strip=p&&p.n>0?p:null}
+function urlStrip(i){return '../strip/'+D.strip.t+'/s'+(i+1)+'.png?v='+(D.strip.v||'')}
+function namaStrip(i){var l=LBR[i]||['Lembar '+(i+1),'',''];return l[0]==='Main Road'?'STA '+l[1]:l[1]}
+
 function bar(v,plan){return '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,v*100))+'%"></i>'+(plan!=null?'<u style="left:'+Math.max(0,Math.min(100,plan*100))+'%"></u>':'')+'</div>'}
 function cincin(v,d){var t=8,r=(d-t)/2,k=2*Math.PI*r,c=d/2;
  return '<svg width="'+d+'" height="'+d+'"><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="#dde1e6" stroke-width="'+t+'"/><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="#003366" stroke-width="'+t+'" stroke-dasharray="'+(k*Math.min(1,v)).toFixed(1)+' '+(k+5)+'" transform="rotate(-90 '+c+' '+c+')"/><text x="'+c+'" y="'+(c+5)+'" font-size="12" font-weight="bold" text-anchor="middle">'+pct(v,1)+'</text></svg>'}
@@ -156,6 +163,10 @@ function hFoto(){
  var h='<h2>Foto drone<small>Foto '+tg(D.tglFoto,1)+'. Ketuk foto untuk memperbesar</small></h2>';
  D.zona.forEach(function(z,j){var s='';D.foto.forEach(function(x,i){if(x[0]===j+1)s+='<button data-f="'+i+'"><em>Foto gagal dimuat</em><img alt="Foto drone STA '+sta(x[1])+'" loading="lazy" src="'+urlFoto(x,1)+'" onerror="FG(this,\''+urlFoto(x)+'\')">STA '+sta(x[1])+'</button>'});if(s)h+='<h2>'+esc(z.n.replace('(','STA ').replace(')',''))+'</h2><div class="ft">'+s+'</div>'});
  return h}
+function hStrip(){
+ var n=Math.min(D.strip.n,LBR.length),h='<h2>Strip map realisasi<small>Kondisi s.d. '+tg(D.strip.t,1)+'. Ketuk lembar, lalu geser untuk membaca detailnya</small></h2>',i;
+ for(i=0;i<n;i++)h+='<button class="lb" data-l="'+i+'"><span><b>'+LBR[i][0]+', '+namaStrip(i)+'</b>'+LBR[i][2]+'</span><img alt="Strip map '+namaStrip(i)+'" loading="lazy" src="'+urlStrip(i)+'" onerror="this.alt=\'Gambar strip map gagal dimuat\'"></button>';
+ return h}
 function hItem(){
  var h='<h2>Cakupan pekerjaan<small>'+D.item+' item dalam '+D.kel.length+' kelompok, '+D.ok+' item sudah selesai</small></h2><div class="p">';
  D.kel.forEach(function(k){var m=/^Div\.\s*(\d+)\s*–\s*(.*)$/.exec(k.n)||[0,'',k.n],f=/(\d+)\/(\d+)/.exec(k.sls)||[0,'–','–'];
@@ -164,7 +175,7 @@ function hItem(){
  bl.forEach(function(it){var q=sisaSeg([it.k]),r=[];[1,2,3,4].forEach(function(z){if(q[z])r.push('<b>Z'+z+'</b> '+(q[z].max?(q[z].min===q[z].max?esc(q[z].t[0]||sta(q[z].min)):sta(q[z].min)+'–'+sta(q[z].max)):'')+(q[z].n>1?' ('+q[z].n+')':''))});
   h+='<div class="it"><div class="pc'+(it.cap>.00005?'':' nol')+'">'+pct(it.cap,it.cap>0?1:0)+'</div><div><strong>'+esc(nama(it.u))+'</strong>sisa <b>'+num(it.sisa)+'</b> '+sat(it.s)+'<div class="lo">'+(r.join(' &nbsp; ')||'Rincian lokasi belum tersedia')+'</div></div></div>'});
  return h}
-var TAB=[['Progres',hProgres,'M3 20h18M6 16v-4M12 16V5M18 16V9'],['Dominan',hDominan,'M4 6h16M4 12h11M4 18h7'],['Lokasi',hPeta,'M8 21L10 3M16 21L14 3M12 5v3M12 11v3M12 17v3'],['Foto',hFoto,'M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 .1 0'],['Item',hItem,'M4 5h3v3H4zM4 15h3v3H4zM11 6.5h9M11 16.5h9']],cur=0;
+var TABSTRIP=['Strip',hStrip,'M3 5h18v5H3zM3 14h18v5H3zM9 5v5M14 14v5'],TAB=[['Progres',hProgres,'M3 20h18M6 16v-4M12 16V5M18 16V9'],['Dominan',hDominan,'M4 6h16M4 12h11M4 18h7'],['Lokasi',hPeta,'M8 21L10 3M16 21L14 3M12 5v3M12 11v3M12 17v3'],['Foto',hFoto,'M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 .1 0'],['Item',hItem,'M4 5h3v3H4zM4 15h3v3H4zM11 6.5h9M11 16.5h9']],cur=0;
 function gambar(atas){
  var d=dt(D.tgl),n=A.tgl.length-1,ix=A.tgl.indexOf(D.tgl),u=Math.floor((new Date()-d)/864e5),h='',i;
  $('tg').className=(ix<n||u>=3)?'basi':'';
@@ -174,24 +185,25 @@ function gambar(atas){
  $('mn').onclick=function(){pilih(A.tgl[ix-1])};$('pr').onclick=function(){pilih(A.tgl[ix+1])};$('pl').onchange=function(){pilih(this.value)};
  h='';TAB.forEach(function(t,i){h+='<button data-i="'+i+'" class="'+(i===cur?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[0]+'</button>'});$('nav').innerHTML=h;
  var q=$('nav').getElementsByTagName('button');for(i=0;i<q.length;i++)q[i].onclick=function(){cur=+this.getAttribute('data-i');gambar(true)};
- $('isi').innerHTML=TAB[cur][1]();q=document.querySelectorAll('.ft button');for(i=0;i<q.length;i++)q[i].onclick=function(){besar(+this.getAttribute('data-f'))};
+ $('isi').innerHTML=TAB[cur][1]();q=document.querySelectorAll('.ft button');for(i=0;i<q.length;i++)q[i].onclick=function(){jenis='foto';besar(+this.getAttribute('data-f'))};
+ q=document.querySelectorAll('.lb');for(i=0;i<q.length;i++)q[i].onclick=function(){jenis='strip';besar(+this.getAttribute('data-l'))};
  $('foot').innerHTML='Hutama Karya – Jaya Konstruksi, JO. Sumber: report harian dan action plan IPC 35A. Angka wajib diverifikasi engineer berwenang. Dashboard diperbarui '+tg(D.dibuat.slice(0,10),1)+' pukul '+D.dibuat.slice(11,16).replace(':','.')+' WIB.';
  if(atas)window.scrollTo(0,0)}
-var simpan={},minta='';
-function pakai(d){D=d;pasangFoto();gambar(false)}
+var simpan={},minta='',mulai=false;
+function pakai(d){D=d;pasangFoto();pasangStrip();var ix=TAB.indexOf(TABSTRIP);if(D.strip&&ix<0){TAB.splice(3,0,TABSTRIP);if(cur>=3&&mulai)cur++}else if(!D.strip&&ix>=0){TAB.splice(ix,1);if(cur>ix)cur--}mulai=true;gambar(false)}
 function pilih(t){minta=t;if(simpan[t]){pakai(simpan[t]);return}var s=document.createElement('script');s.src='../data/'+t+'.js?v='+A.dibuat.replace(/\D/g,'');s.onerror=function(){$('kt').innerHTML='data '+tg(t)+' gagal dibuka, coba lagi'};document.body.appendChild(s)}
 window.TERIMA=function(d){simpan[d.tgl]=d;if(d.tgl===minta)pakai(d)};
-var buka=-1,sx=0;
-function besar(i){var n=D.foto.length,x;if(buka<0)try{history.pushState({f:1},'')}catch(e){}buka=(i+n)%n;x=D.foto[buka];$('gbr').innerHTML='<img alt="Foto drone" src="'+urlFoto(x)+'">';$('ket').innerHTML='Zona '+x[0]+', STA '+sta(x[1])+'<small>'+tg(D.tglFoto,1)+', foto '+(buka+1)+' dari '+n+'</small>';$('besar').className='on'}
+var buka=-1,sx=0,jenis='foto';
+function besar(i){var n=jenis==='strip'?Math.min(D.strip.n,LBR.length):D.foto.length,x;if(buka<0)try{history.pushState({f:1},'')}catch(e){}buka=(i+n)%n;$('besar').className='on'+(jenis==='strip'?' strip':'');if(jenis==='strip'){$('gbr').innerHTML='<img alt="Strip map" src="'+urlStrip(buka)+'">';$('gbr').scrollLeft=0;$('ket').innerHTML='Strip map, '+namaStrip(buka)+'<small>'+tg(D.strip.t,1)+', lembar '+(buka+1)+' dari '+n+'</small>';return}x=D.foto[buka];$('gbr').innerHTML='<img alt="Foto drone" src="'+urlFoto(x)+'">';$('ket').innerHTML='Zona '+x[0]+', STA '+sta(x[1])+'<small>'+tg(D.tglFoto,1)+', foto '+(buka+1)+' dari '+n+'</small>'}
 function tutup(){buka=-1;$('besar').className=''}
 window.onpopstate=function(){if(buka>=0)tutup()};
 $('tutup').onclick=function(){if(history.state&&history.state.f)history.back();else tutup()};$('kiri').onclick=function(){besar(buka-1)};$('kanan').onclick=function(){besar(buka+1)};
-$('gbr').addEventListener('touchstart',function(e){sx=e.touches.length===1?e.touches[0].clientX:null});
+$('gbr').addEventListener('touchstart',function(e){sx=jenis==='foto'&&e.touches.length===1?e.touches[0].clientX:null});
 $('gbr').addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)besar(buka+(d<0?1:-1))});
 function cekBaru(){if(location.protocol.indexOf('http')!==0||buka>=0||document.hidden)return;
  try{var x=new XMLHttpRequest();x.open('GET',location.pathname+'?t='+(+new Date()),true);x.onload=function(){if(x.status!==200)return;var m=/"dibuat":"([^"]+)"/.exec(x.responseText);if(m&&m[1]>A.dibuat)location.replace(location.pathname+'?v='+m[1].replace(/\D/g,'')+'#h='+cur+(D.tgl===A.tgl[A.tgl.length-1]?'':'&t='+D.tgl))};x.send()}catch(e){}}
 if(!D||!A){document.body.innerHTML='<p style="padding:24px">Data belum diisi. Jalankan UPDATE DASHBOARD.bat.</p>';return}
-simpan[D.tgl]=D;var hs=/h=(\d)/.exec(location.hash);if(hs)cur=+hs[1]%TAB.length;pakai(D);var ht=/t=(\d{4}-\d\d-\d\d)/.exec(location.hash);if(ht&&A.tgl.indexOf(ht[1])>=0)pilih(ht[1]);
+simpan[D.tgl]=D;var hs=/h=(\d)/.exec(location.hash);if(hs)cur=+hs[1]%(TAB.length+(A.strip&&A.strip.length?1:0));pakai(D);var ht=/t=(\d{4}-\d\d-\d\d)/.exec(location.hash);if(ht&&A.tgl.indexOf(ht[1])>=0)pilih(ht[1]);
 document.addEventListener('visibilitychange',cekBaru);setInterval(cekBaru,300000);
 })();
 </script></body></html>
