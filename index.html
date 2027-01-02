@@ -280,7 +280,7 @@ function pasangFoto(){
  var i,p=null,akhir=D.tgl===A.tgl[A.tgl.length-1];
  for(i=0;i<A.foto.length;i++)if(akhir||A.foto[i].t<=D.tgl)p=A.foto[i];
  D.foto=p?p.f:null;D.tglFoto=p?p.t:null;
- var a=A.kerja||[];p=null;for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];
+ var a=A.kerja||[];p=null;for(i=0;i<a.length;i++)if(a[i].t===D.tgl)p=a[i];
  D.kerja=p?p.f:null;D.tglKerja=p?p.t:null}
 /* daftar foto satu zona: j = 'kerja' (foto pekerjaan) atau 'drone' */
 function lFoto(j,z){
@@ -288,7 +288,7 @@ function lFoto(j,z){
  if(j==='drone')(D.foto||[]).forEach(function(x){if(x[0]===z)o.push({u:urlFoto(x),k:urlFoto(x,1),l:'STA '+sta(x[1]),t:D.tglFoto,a:'Foto drone'})});
  else (D.kerja||[]).forEach(function(x){if(x[0]!==z)return;var b='kerja/'+D.tglKerja+'/',n=x[0]+'_'+(x[1]<10?'0':'')+x[1]+'.jpg';
   o.push({u:b+'z'+n,k:b+'k'+n,l:(x[2]?'STA '+sta(x[2]):'')+(x[2]&&x[3]?', ':'')+(x[3]||''),t:D.tglKerja,a:'Foto pekerjaan'})});
- return o}
+ return j==='kerja'?o.slice(0,4):o}
 /* ---- strip map: gambar lembar cetak ---- */
 var LBR=[['Main Road','28+000 – 29+000','Zona 1'],['Main Road','29+000 – 30+000','Zona 1 dan 2'],['Main Road','30+000 – 31+000','Zona 2 dan 3'],['Main Road','31+000 – 32+000','Zona 3 dan 4'],['Main Road','32+000 – 33+000','Zona 4'],['Main Road','33+000 – 33+500','Zona 4'],['Overpass','OP5 Kertajaya','STA 29+169'],['Overpass','OP6 Bongas','STA 32+048'],['Overpass','OP7 Jejerukan','STA 32+869']];
 function pasangStrip(){var i,p=null,a=A.strip||[],akhir=D.tgl===A.tgl[A.tgl.length-1];for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];D.strip=p&&p.n>0?p:null}
@@ -311,13 +311,13 @@ function hFoto(){
  D.zona.forEach(function(q,i){var z=i+1,m=(q.n.split('(')[1]||'').replace(')','');
   h+=bx(i*(zw+g),0,zw,84,'<div class="zt'+(z===zPil?' on':'')+'" id="zt'+z+'" data-z="'+z+'"><b>Zona '+z+'</b><span>STA '+m+'</span></div>')});
  function sisi(j,x0,jd,ks,cw,kl,br){
-  var a=lFoto(j,zPil),n=Math.min(a.length,6),y0=150,fw=Math.floor((cw-12*(kl-1))/kl),fh=Math.floor((H-y0-12*(br-1))/br);
+  var a=lFoto(j,zPil),n=Math.min(a.length,kl*br),y0=150,fw=Math.floor((cw-12*(kl-1))/kl),fh=Math.floor((H-y0-12*(br-1))/br);
   h+=bx(x0,100,cw,42,'<h2 style="color:#fff">'+jd+' <small style="color:#fff">'+(n?'foto '+tg(a[0].t,1)+(a.length>n?', '+n+' dari '+a.length+' foto':''):'')+'</small></h2>');
   if(!n)h+=bx(x0,y0,cw,H-y0,'<div class="kosong">'+ks+'</div>');
   for(var i=0;i<n;i++)h+=bx(x0+(i%kl)*(fw+12),y0+Math.floor(i/kl)*(fh+12),fw,fh,'<div class="kecil" data-j="'+j+'" data-z="'+zPil+'" data-f="'+i+'"><em>Foto gagal dimuat</em><img alt="" src="'+a[i].k+'" onerror="FG(this,\''+a[i].u+'\')">'+(a[i].l?'<b>'+esc(a[i].l)+'</b>':'')+'</div>')}
  /* selama belum ada foto pekerjaan yang disetujui tayang, foto drone memakai lebar penuh */
  var ada=(A.kerja||[]).length>0;
- if(ada)sisi('kerja',0,'Dokumentasi pekerjaan','Belum ada foto pekerjaan di Zona '+zPil+' untuk tanggal ini.',cw,2,3);
+ if(ada)sisi('kerja',0,'Dokumentasi pekerjaan','Tidak ada foto pekerjaan di Zona '+zPil+' pada tanggal ini.',cw,2,2);
  sisi('drone',ada?cw+28:0,'Dokumentasi drone','Belum ada foto drone di Zona '+zPil+' untuk tanggal ini.',ada?cw:W,ada?2:3,ada?3:2);
  return h}
 var buka=-1,jenis='foto',lst=[];

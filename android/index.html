@@ -102,7 +102,7 @@ function pasangFoto(){
  var i,p=null,akhir=D.tgl===A.tgl[A.tgl.length-1];
  for(i=0;i<A.foto.length;i++)if(akhir||A.foto[i].t<=D.tgl)p=A.foto[i];
  D.foto=p?p.f:null;D.tglFoto=p?p.t:null;
- var a=A.kerja||[];p=null;for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];
+ var a=A.kerja||[];p=null;for(i=0;i<a.length;i++)if(a[i].t===D.tgl)p=a[i];
  D.kerja=p?p.f:null;D.tglKerja=p?p.t:null}
 /* daftar foto satu zona: j = 'kerja' (foto pekerjaan) atau 'drone' */
 function lFoto(j,z){
@@ -110,7 +110,7 @@ function lFoto(j,z){
  if(j==='drone')(D.foto||[]).forEach(function(x){if(x[0]===z)o.push({u:urlFoto(x),k:urlFoto(x,1),l:'STA '+sta(x[1]),t:D.tglFoto,a:'Foto drone'})});
  else (D.kerja||[]).forEach(function(x){if(x[0]!==z)return;var b='../kerja/'+D.tglKerja+'/',n=x[0]+'_'+(x[1]<10?'0':'')+x[1]+'.jpg';
   o.push({u:b+'z'+n,k:b+'k'+n,l:(x[2]?'STA '+sta(x[2]):'')+(x[2]&&x[3]?', ':'')+(x[3]||''),t:D.tglKerja,a:'Foto pekerjaan'})});
- return o}
+ return j==='kerja'?o.slice(0,4):o}
 function nama(u){return u.replace(/\s*\((Fc|FC|Sesuai).*$/,'').replace(/Common Excavation for Temporary Embankment as Surcharge Material/,'Common Excavation Surcharge (preloading)').replace(/Asphalt Concrete (Binder|Wearing) Course Modification \( (.*?) \)/,'$2').replace(/ \(Connection from.*$/,' (connection barrier)').replace(/ Drainage Works, Dia.4 inch/,' Drainage Ø 4"').replace(/ - move joint.*$/,'').replace(/Structural Concrete Class C-1.*/,'Structural Concrete Class C-1 (approach slab)')}/* ---- strip map: gambar lembar cetak ---- */
 var LBR=[['Main Road','28+000 – 29+000','Zona 1'],['Main Road','29+000 – 30+000','Zona 1 dan 2'],['Main Road','30+000 – 31+000','Zona 2 dan 3'],['Main Road','31+000 – 32+000','Zona 3 dan 4'],['Main Road','32+000 – 33+000','Zona 4'],['Main Road','33+000 – 33+500','Zona 4'],['Overpass','OP5 Kertajaya','STA 29+169'],['Overpass','OP6 Bongas','STA 32+048'],['Overpass','OP7 Jejerukan','STA 32+869']];
 function pasangStrip(){var i,p=null,a=A.strip||[],akhir=D.tgl===A.tgl[A.tgl.length-1];for(i=0;i<a.length;i++)if(akhir||a[i].t<=D.tgl)p=a[i];D.strip=p&&p.n>0?p:null}
@@ -175,7 +175,7 @@ function hFoto(){
  h+='</div><p class="zs">'+esc((D.zona[zPil-1].n.split('(')[1]||'').replace(/^/,'STA ').replace(')',''))+'</p>';
  [['kerja','Dokumentasi pekerjaan','foto pekerjaan'],['drone','Dokumentasi drone','foto drone']].forEach(function(j){if(j[0]==='kerja'&&!(A.kerja||[]).length)return;var a=lFoto(j[0],zPil);
   h+='<h2>'+j[1]+(a.length?'<small>Foto '+tg(a[0].t,1)+', '+a.length+' foto</small>':'')+'</h2>';
-  if(!a.length){h+='<div class="p">Belum ada '+j[2]+' di Zona '+zPil+' untuk tanggal ini.</div>';return}
+  if(!a.length){h+='<div class="p">Tidak ada '+j[2]+' di Zona '+zPil+' pada tanggal ini.</div>';return}
   h+='<div class="ft">';a.forEach(function(x,i){h+='<button data-j="'+j[0]+'" data-f="'+i+'"><em>Foto gagal dimuat</em><img alt="'+x.a+' '+esc(x.l)+'" loading="lazy" src="'+x.k+'" onerror="FG(this,\''+x.u+'\')">'+esc(x.l)+'</button>'});h+='</div>'});
  return h}
 function hStrip(){
